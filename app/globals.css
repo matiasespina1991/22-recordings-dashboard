@@ -125,7 +125,7 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", Inter, sans-serif;
+  --font-sans: Verdana, Arial, sans-serif;
 }
 @layer components {
   .heading {

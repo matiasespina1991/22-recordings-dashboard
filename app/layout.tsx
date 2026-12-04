@@ -1,6 +1,5 @@
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
-import "@fontsource-variable/inter";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 

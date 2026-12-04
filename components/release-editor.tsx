@@ -26,6 +26,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowDown,
   ArrowUp,
+  Check,
   CircleAlert,
   CircleCheck,
   Clock3,
@@ -66,6 +67,8 @@ const emptyFields: Fields = {
 };
 const inputClass =
   "border-input h-9 w-full rounded-md border bg-transparent px-3 text-sm outline-none";
+const iconButton =
+  "text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md outline-none disabled:cursor-not-allowed disabled:opacity-30";
 
 function TrackFields({
   value,
@@ -149,8 +152,6 @@ function TrackCard({
     transition,
     isDragging,
   } = useSortable({ id: track.id, disabled: disabled || total < 2 });
-  const iconButton =
-    "text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md outline-none disabled:cursor-not-allowed disabled:opacity-30";
   const status = audioStatus(
     { ...track, uploadProgress: busy === track.id ? progress : null },
     Date.now(),
@@ -380,6 +381,7 @@ export function ReleaseEditor({ handle }: { handle: string }) {
   const [busy, setBusy] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const [newTrack, setNewTrack] = useState<Fields>(emptyFields);
+  const [adding, setAdding] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -454,7 +456,10 @@ export function ReleaseEditor({ handle }: { handle: string }) {
 
   async function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (await change("POST", "add", newTrack)) setNewTrack(emptyFields);
+    if (await change("POST", "add", newTrack)) {
+      setNewTrack(emptyFields);
+      setAdding(false);
+    }
   }
   async function save(id: string, version: number, values: Fields) {
     const result = await change("PATCH", id, {
@@ -577,28 +582,14 @@ export function ReleaseEditor({ handle }: { handle: string }) {
         !error && <p className="text-muted-foreground">Cargando release…</p>
       ) : (
         <div className="space-y-4">
-          <form
-            onSubmit={(event) => void add(event)}
-            className="border-border bg-card space-y-2 rounded-lg border p-3"
+          <Button
+            type="button"
+            className="focus-visible:border-transparent focus-visible:ring-0"
+            disabled={Boolean(busy) || adding}
+            onClick={() => setAdding(true)}
           >
-            <h2 className="text-sm font-medium">Agregar pista</h2>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <div className="min-w-0 flex-1">
-                <TrackFields
-                  value={newTrack}
-                  setValue={setNewTrack}
-                  disabled={Boolean(busy)}
-                />
-              </div>
-              <Button
-                type="submit"
-                className="focus-visible:border-transparent focus-visible:ring-0"
-                disabled={Boolean(busy)}
-              >
-                <Plus aria-hidden="true" /> Agregar
-              </Button>
-            </div>
-          </form>
+            <Plus aria-hidden="true" /> Agregar pista
+          </Button>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium">Tracklist</h2>
@@ -607,7 +598,7 @@ export function ReleaseEditor({ handle }: { handle: string }) {
                 {data.tracks.length === 1 ? "pista" : "pistas"}
               </span>
             </div>
-            {!data.tracks.length && (
+            {!data.tracks.length && !adding && (
               <p className="text-muted-foreground py-2 text-sm">
                 Todavía no hay pistas. Agrega la primera desde el panel.
               </p>
@@ -656,6 +647,50 @@ export function ReleaseEditor({ handle }: { handle: string }) {
                       onRemoveAudio={(id) => void removeAudio(id)}
                     />
                   ))}
+                  {adding && (
+                    <form
+                      onSubmit={(event) => void add(event)}
+                      className="border-border bg-card rounded-lg border"
+                    >
+                      <div className="flex items-center gap-2 px-3 py-2">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-medium">Nueva pista</h3>
+                          <p className="text-muted-foreground text-xs">
+                            Sin guardar
+                          </p>
+                        </div>
+                        <button
+                          type="submit"
+                          className={iconButton}
+                          disabled={Boolean(busy)}
+                          aria-label="Guardar nueva pista"
+                          title="Guardar pista"
+                        >
+                          <Check className="size-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className={iconButton}
+                          disabled={Boolean(busy)}
+                          onClick={() => {
+                            setNewTrack(emptyFields);
+                            setAdding(false);
+                          }}
+                          aria-label="Cancelar nueva pista"
+                          title="Cancelar"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="border-border border-t px-3 py-3">
+                        <TrackFields
+                          value={newTrack}
+                          setValue={setNewTrack}
+                          disabled={Boolean(busy)}
+                        />
+                      </div>
+                    </form>
+                  )}
                 </div>
               </SortableContext>
             </DndContext>

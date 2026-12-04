@@ -147,6 +147,7 @@ function FormQuill<
               .quill-editor .ql-container {
                 flex: 1 1 auto;
                 border-radius: 0 0 0.5rem 0.5rem;
+                font-family: inherit;
               }
               .quill-editor .ql-editor {
                 min-height: 100%;

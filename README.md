@@ -43,7 +43,9 @@ Only published snapshots and referenced public media are exposed without login.
 Shopify supplies the published products and handles purchases. Create and edit
 each release's tracklist in the panel; it is stored in Firestore and shown on
 the website as soon as it is saved. Each track needs a unique, nonempty position
-and title. Previously saved duration and credits are preserved when editing.
+and title. Use “Agregar pista” to open a draft in the tracklist and the check
+button to save it; the cancel button discards the draft. Previously saved
+duration and credits are preserved when editing.
 Product IDs, not handles, identify releases. Stable track IDs keep audio attached when titles or
 positions change or tracks are reordered. Removing a track after confirmation
 also deletes its audio; a failed deletion can be retried in the panel.
