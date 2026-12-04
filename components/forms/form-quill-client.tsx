@@ -143,6 +143,7 @@ function FormQuill<
               }
               .quill-editor .ql-toolbar {
                 border-radius: 0.5rem 0.5rem 0 0;
+                font-family: inherit;
               }
               .quill-editor .ql-container {
                 flex: 1 1 auto;

@@ -57,14 +57,18 @@ export function EntryTable({
       {
         accessorKey: "title",
         meta: { label: "Título" },
-        size: 270,
+        size: kind === "artists" ? 170 : 270,
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Título" />
         ),
         cell: ({ row }) => (
           <Link
             href={`/${kind}/${row.original.slug}`}
-            className="block min-w-[220px] font-medium hover:underline"
+            className={`block font-medium hover:underline ${
+              kind === "artists"
+                ? "min-w-[120px] max-w-[170px] whitespace-normal break-words"
+                : "min-w-[220px]"
+            }`}
             data-row-click="ignore"
           >
             {row.original.title}

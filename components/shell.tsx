@@ -168,7 +168,7 @@ function AppSidebar({ email, photoURL, name }: ProfileProps) {
                     }}
                   >
                     <Icon />
-                    <span>{title}</span>
+                    <span className="font-semibold">{title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -188,7 +188,7 @@ function AppSidebar({ email, photoURL, name }: ProfileProps) {
                   rel="noreferrer"
                 >
                   <ExternalLink />
-                  <span>Ver la web</span>
+                  <span className="font-semibold">Ver la web</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -200,7 +200,7 @@ function AppSidebar({ email, photoURL, name }: ProfileProps) {
                   rel="noreferrer"
                 >
                   <Store />
-                  <span>Shopify</span>
+                  <span className="font-semibold">Shopify</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>

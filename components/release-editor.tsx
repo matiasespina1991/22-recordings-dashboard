@@ -182,7 +182,7 @@ function TrackCard({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`border-border bg-card rounded-lg border ${isDragging ? "relative z-10 shadow-lg" : ""}`}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2 sm:flex-nowrap">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2 md:flex-nowrap">
         <button
           ref={setActivatorNodeRef}
           type="button"
@@ -238,6 +238,15 @@ function TrackCard({
             )}
           </div>
         </div>
+        {track.published && track.publishedJobId && !track.deleting && (
+          <audio
+            controls
+            preload="none"
+            className="order-last h-9 w-full max-w-md md:order-none md:w-[min(40%,20rem)]"
+            aria-label={`Audio de ${track.title}`}
+            src={`/api/release-audio/${track.publishedJobId}?handle=${encodeURIComponent(handle)}`}
+          />
+        )}
         <div className="flex shrink-0 items-center">
           <button
             type="button"
@@ -327,15 +336,6 @@ function TrackCard({
       {!track.deleting &&
         (track.publishedJobId || (!track.removingAudio && !track.pending)) && (
           <div className="space-y-2 px-3 pb-3">
-            {track.published && track.publishedJobId && !track.deleting && (
-              <audio
-                controls
-                preload="none"
-                className="h-9 w-full max-w-md"
-                aria-label={`Audio de ${track.title}`}
-                src={`/api/release-audio/${track.publishedJobId}?handle=${encodeURIComponent(handle)}`}
-              />
-            )}
             <div className="flex flex-wrap items-center gap-2">
               {!track.deleting && !track.removingAudio && !track.pending && (
                 <label
