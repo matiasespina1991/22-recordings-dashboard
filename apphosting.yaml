@@ -52,3 +52,8 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: "https://veintidosrecordings.com"
+    availability:
+      - BUILD
+      - RUNTIME

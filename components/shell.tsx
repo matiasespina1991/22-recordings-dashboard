@@ -15,6 +15,7 @@ import {
   ChevronsUpDown,
   Store,
   AtSign,
+  Disc3,
 } from "lucide-react";
 import { requestJson } from "./client";
 import {
@@ -56,6 +57,7 @@ import {
 const links = [
   { href: "/events", title: "Eventos", icon: CalendarDays },
   { href: "/artists", title: "Agencia", icon: Mic },
+  { href: "/releases", title: "Releases", icon: Disc3 },
   { href: "/about", title: "About", icon: FileText },
   { href: "/contact", title: "Contact", icon: AtSign },
   { href: "/media", title: "Galería", icon: Images },

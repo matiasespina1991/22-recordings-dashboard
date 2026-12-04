@@ -26,15 +26,87 @@ enabled in Firebase. No authentication bypass exists.
   designation, roster order, principal image, gallery and platform links.
 - `/about`: introduction, rich text, image, alt and SEO fields.
 - `/media`: upload, select, rename and delete images, with usage protection.
+- `/releases`: Shopify releases and their audio tracks.
 
 Images up to 50 MB can be selected. Files over 5 MB are resized and compressed
 in the browser before upload; the browser must support decoding their format.
 Animated GIFs are not supported. Missing image descriptions default to the
 artist's name or content title when saved; existing descriptions are preserved.
 
-Every editor has separate Save draft, Preview, Publish and Unpublish actions.
+Every editorial content editor has separate Save draft, Preview, Publish and
+Unpublish actions.
 Stale revisions return 409. Saving a draft leaves the public snapshot unchanged.
 Only published snapshots and referenced public media are exposed without login.
+
+## Release audio
+
+Shopify supplies the published products and handles purchases. Create and edit
+each release's tracklist in the panel; it is stored in Firestore and shown on
+the website as soon as it is saved. Each track needs a unique, nonempty position
+and title. Previously saved duration and credits are preserved when editing.
+Product IDs, not handles, identify releases. Stable track IDs keep audio attached when titles or
+positions change or tracks are reordered. Removing a track after confirmation
+also deletes its audio; a failed deletion can be retried in the panel.
+Drag tracks to reorder them, or use the up and down buttons. Conflicting
+reorders are rejected instead of overwriting another editor's changes.
+
+An editor can upload WAV, FLAC or MP3 up to 500 MiB per track. Keep the page
+open until the upload finishes; interrupted transfers are retried while it
+remains open. Processing then continues independently. Firebase converts the
+entire uploaded file to WebM/Opus and publishes it automatically, keeping the
+previous audio available until the replacement is ready. There is no MP3
+fallback; playback requires a browser that supports WebM/Opus. The source is
+private and deleted after successful conversion. Failed uploads or conversions
+remain private until an editor removes the pending upload. If deletion fails,
+use the remove button again. Converted audio is public and can be downloaded.
+The panel distinguishes an incomplete upload from a received file awaiting
+conversion. If processing has not started two minutes after the file arrived,
+or a processing lease expires, it reports a delay; this does not retry the job.
+Confirm the processor is deployed and operational before uploading. Deploying
+it later does not automatically process files uploaded before deployment.
+
+Set `NEXT_PUBLIC_SITE_URL=http://localhost:3000` in the dashboard's local
+environment and the production website origin in App Hosting. The website
+uses `DASHBOARD_URL` for the public audio API. The dashboard must be able to
+reach the website's `/api/release-catalog` route.
+
+Deploy `functions/` separately using Firebase CLI, with the project selected:
+
+```sh
+npm ci --prefix functions
+npm test --prefix functions
+firebase deploy --only functions:release-audio
+```
+
+Cloud Functions, Eventarc and Firebase Storage require the Blaze plan and
+incur usage charges. The function uses Node 22, runs in `europe-west4`, and
+requires a Storage bucket in an Eventarc-compatible location. Its runtime
+service account needs Firestore access and permission to read, create and
+delete objects in the configured bucket. The dashboard runtime likewise needs
+Firestore and Storage access. Verify service-account and event-delivery
+permissions in the target project; do not make Firestore or Storage public.
+
+Configure the bucket's CORS separately for the exact dashboard origins. For
+example, save the following as a local JSON file, substituting the deployed
+dashboard origin, then run `gcloud storage buckets update
+gs://YOUR_BUCKET --cors-file=YOUR_CORS_FILE`:
+
+```json
+[
+  {
+    "origin": ["http://localhost:3002", "https://YOUR-DASHBOARD-ORIGIN"],
+    "method": ["PUT"],
+    "responseHeader": ["Content-Type", "Content-Range", "Range"],
+    "maxAgeSeconds": 3600
+  }
+]
+```
+
+Apply the full bucket CORS policy carefully: this command replaces any existing
+policy. Resumable upload URLs are temporary bearer capabilities and must not be
+logged or shared. Deploying the dashboard alone does not deploy the function or
+configure CORS. Test a real upload, replacement, cancellation and playback
+after deployment.
 
 ## Firebase and existing content
 
