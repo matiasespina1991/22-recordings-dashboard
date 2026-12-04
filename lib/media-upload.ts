@@ -1,4 +1,4 @@
-// The gallery presentation is copied from Laura; 22 Recordings media stays behind its session API.
+// The gallery presentation is copied from Laura; 22Recordings media stays behind its session API.
 import { requestJson } from "@/components/client";
 import type { MediaAsset, MediaPage } from "@/lib/content/types";
 import { toGalleryMedia } from "./gallery-media";

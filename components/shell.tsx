@@ -90,7 +90,7 @@ function Account({ email, photoURL, name }: ProfileProps) {
             </AvatarFallback>
           </Avatar>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">22 Recordings</span>
+            <span className="truncate font-semibold">22Recordings</span>
             <span className="truncate text-xs">{email}</span>
           </div>
           <ChevronsUpDown className="ml-auto size-4" />
@@ -103,7 +103,7 @@ function Account({ email, photoURL, name }: ProfileProps) {
         sideOffset={4}
       >
         <DropdownMenuLabel className="font-normal">
-          <div className="text-sm font-medium">22 Recordings</div>
+          <div className="text-sm font-medium">22Recordings</div>
           <div className="text-xs text-muted-foreground">{email}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -135,7 +135,7 @@ function AppSidebar({ email, photoURL, name }: ProfileProps) {
       <SidebarHeader>
         <Link
           href="/"
-          aria-label="22 Recordings — inicio del dashboard"
+          aria-label="22Recordings — inicio del dashboard"
           className="flex items-center rounded-md px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
           onClick={() => {
             if (isMobile) setOpenMobile(false);
@@ -236,7 +236,7 @@ function HeaderAccount({ email, photoURL, name }: ProfileProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
-          <p>22 Recordings</p>
+          <p>22Recordings</p>
           <p className="truncate text-xs font-normal text-muted-foreground">
             {email}
           </p>

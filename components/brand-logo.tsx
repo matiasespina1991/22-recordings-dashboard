@@ -15,7 +15,7 @@ export function BrandLogo({
           ? "/logos/22recordings_logo1_white.png"
           : "/logos/22recordings_logo2_horizontal_white.png"
       }
-      alt="22 Recordings"
+      alt="22Recordings"
       width={square ? 437 : 735}
       height={square ? 433 : 159}
       priority

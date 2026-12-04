@@ -1,8 +1,8 @@
-# 22 Recordings Dashboard
+# 22Recordings Dashboard
 
 Independent Next.js application, a sibling of `../web`. The shell, tables,
 forms, Quill editor and media library derive from the Error404 dashboard.
-Its content model and Firebase configuration belong exclusively to 22 Recordings.
+Its content model and Firebase configuration belong exclusively to 22Recordings.
 
 ## Development
 

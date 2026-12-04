@@ -7,7 +7,7 @@ import {
 } from "../lib/content/validation.ts";
 
 const content = {
-  title: "22 Recordings",
+  title: "22Recordings",
   intro: "Independent label",
   body: "First paragraph.\n\nSecond paragraph.",
   imageId: null,
@@ -26,7 +26,7 @@ test("published images use the title as a fallback and require a valid asset ID"
   assert.equal(MEDIA_ID.test(imageId), true);
   assert.equal(
     parseAbout({ ...content, imageId }, true).imageAlt,
-    "22 Recordings",
+    "22Recordings",
   );
   assert.equal(
     parseAbout({ ...content, imageId, imageAlt: "The team" }, true).imageAlt,
@@ -49,8 +49,8 @@ test("text limits and runtime types are enforced", () => {
   );
   assert.throws(() => parseAbout({ ...content, title: {} }, true));
   assert.equal(
-    parseAbout({ ...content, title: "  22 Recordings  " }, true).title,
-    "22 Recordings",
+    parseAbout({ ...content, title: "  22Recordings  " }, true).title,
+    "22Recordings",
   );
 });
 

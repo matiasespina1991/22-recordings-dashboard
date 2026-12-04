@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.DASHBOARD_ORIGIN || "https://dashboard.22recordings.com",
   ),
-  applicationName: "22 Recordings Dashboard",
+  applicationName: "22Recordings Dashboard",
   description:
-    "Panel privado de 22 Recordings para gestionar About, Contact, eventos, artistas y medios.",
+    "Panel privado de 22Recordings para gestionar About, Contact, eventos, artistas y medios.",
   referrer: "same-origin",
   title: {
-    default: "22 Recordings — Dashboard",
-    template: "%s · 22 Recordings Dashboard",
+    default: "22Recordings — Dashboard",
+    template: "%s · 22Recordings Dashboard",
   },
   robots: {
     index: false,

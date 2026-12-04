@@ -92,20 +92,16 @@ async function main() {
       const meta = await sharp(image).metadata();
       const originalPath = `media/${id}/image.webp`,
         thumbnailPath = `media/${id}/thumbnail.webp`;
-      await bucket
-        .file(originalPath)
-        .save(image, {
-          resumable: false,
-          preconditionOpts: { ifGenerationMatch: 0 },
-          metadata: { contentType: "image/webp" },
-        });
-      await bucket
-        .file(thumbnailPath)
-        .save(thumbnail, {
-          resumable: false,
-          preconditionOpts: { ifGenerationMatch: 0 },
-          metadata: { contentType: "image/webp" },
-        });
+      await bucket.file(originalPath).save(image, {
+        resumable: false,
+        preconditionOpts: { ifGenerationMatch: 0 },
+        metadata: { contentType: "image/webp" },
+      });
+      await bucket.file(thumbnailPath).save(thumbnail, {
+        resumable: false,
+        preconditionOpts: { ifGenerationMatch: 0 },
+        metadata: { contentType: "image/webp" },
+      });
       media.set(photo.url, {
         id,
         name: "About — shared mock photograph",
@@ -148,7 +144,7 @@ async function main() {
       bodyFormat: "text",
       imageId: main.id,
       imageAlt: main.alt,
-      seoDescription: "22 Recordings — independent record label and agency.",
+      seoDescription: "22Recordings — independent record label and agency.",
     });
     const convertedArtists = source.artists.map((doc, i) => {
       const c = doc.content;

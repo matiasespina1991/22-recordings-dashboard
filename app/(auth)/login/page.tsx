@@ -35,7 +35,7 @@ export default async function LoginPage() {
                 </p>
                 <ol className="muted list-decimal space-y-3 pl-5 text-sm leading-relaxed">
                   <li>
-                    Creá el proyecto Firebase de 22 Recordings con
+                    Creá el proyecto Firebase de 22Recordings con
                     Authentication, Firestore y Storage.
                   </li>
                   <li>

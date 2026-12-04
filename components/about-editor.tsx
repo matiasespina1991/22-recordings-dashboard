@@ -137,7 +137,7 @@ export function AboutEditor({
                       control={form.control}
                       name="intro"
                       label="Introducción"
-                      placeholder="Presentá 22 Recordings..."
+                      placeholder="Presentá 22Recordings..."
                       config={{ rows: 3, maxLength: 1000 }}
                     />
                   )}
