@@ -194,7 +194,7 @@ function TrackCard({
         >
           <GripVertical className="size-4" aria-hidden="true" />
         </button>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 md:max-w-[min(35%,16rem)] md:flex-none">
           <h3 className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
             <span className="text-muted-foreground shrink-0">
               {track.position}
@@ -247,7 +247,7 @@ function TrackCard({
             src={`/api/release-audio/${track.publishedJobId}?handle=${encodeURIComponent(handle)}`}
           />
         )}
-        <div className="flex shrink-0 items-center">
+        <div className="flex shrink-0 items-center md:ml-auto">
           <button
             type="button"
             className={iconButton}
