@@ -22,6 +22,7 @@ export async function GET(request: Request) {
         duration: track.duration,
         vocalsBy: track.vocalsBy,
         remixBy: track.remixBy,
+        waveform: track.published ? track.waveform : null,
         url:
           track.published && track.publishedJobId
             ? `/api/release-audio/${track.publishedJobId}?handle=${encodeURIComponent(handle)}`

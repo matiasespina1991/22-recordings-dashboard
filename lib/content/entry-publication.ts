@@ -56,8 +56,38 @@ export function entryReferences(
   existing: string[],
 ): string[] {
   const prefix = `${next.draft.kind}:${next.draft.slug}:`;
-  const refs = existing.filter((ref) => !ref.startsWith(prefix));
+  const refs = removeEntryReferences(
+    existing,
+    next.draft.kind,
+    next.draft.slug,
+  );
   if (imageIds(next.draft).includes(id)) refs.push(`${prefix}draft`);
   if (imageIds(next.published).includes(id)) refs.push(`${prefix}published`);
   return refs;
+}
+
+export function removeEntryReferences(
+  existing: string[],
+  kind: ContentEntry["kind"],
+  slug: string,
+): string[] {
+  const prefix = `${kind}:${slug}:`;
+  return existing.filter((ref) => !ref.startsWith(prefix));
+}
+
+export function assertDeletableEvent(
+  current: EntryDocument | null,
+  revision: number,
+): asserts current is EntryDocument {
+  if (!current) throw new EditorialError("Evento no encontrado.", 404);
+  if (current.revision !== revision)
+    throw new EditorialError(
+      "Otra sesión modificó este contenido. Recarga antes de eliminar.",
+      409,
+    );
+  if (current.draft.kind !== "events" || current.published)
+    throw new EditorialError(
+      "Retira el evento de la web antes de eliminarlo.",
+      409,
+    );
 }

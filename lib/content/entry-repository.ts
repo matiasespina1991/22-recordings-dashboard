@@ -10,7 +10,13 @@ import {
   type ContentEntry,
   type ContentPage,
 } from "./entries";
-import { nextEntry, imageIds, entryReferences } from "./entry-publication";
+import {
+  nextEntry,
+  imageIds,
+  entryReferences,
+  removeEntryReferences,
+  assertDeletableEvent,
+} from "./entry-publication";
 import type { PublicationIntent } from "./publication";
 import { EditorialError } from "./validation";
 const entries = (kind: ContentKind) =>
@@ -199,6 +205,7 @@ export async function saveEntry(
           409,
         );
     }
+
     for (const asset of assets) {
       if (asset.exists)
         transaction.update(asset.ref, {
@@ -209,6 +216,7 @@ export async function saveEntry(
           ),
         });
     }
+
     transaction.set(ref, next);
     const publicRef = published(content.kind).doc(content.slug);
     if (next.published) {
@@ -222,5 +230,37 @@ export async function saveEntry(
       });
     } else transaction.delete(publicRef);
     return next;
+  });
+}
+
+export async function deleteEventDraft(slug: string, revision: number) {
+  const db = editorialDb();
+  return db.runTransaction(async (transaction) => {
+    const ref = entries("events").doc(checkedSlug(slug));
+    const publicRef = published("events").doc(slug);
+    const snapshot = await transaction.get(ref);
+    const publicSnapshot = await transaction.get(publicRef);
+    const current = snapshot.exists ? (snapshot.data() as EntryDocument) : null;
+    assertDeletableEvent(current, revision);
+    if (publicSnapshot.exists)
+      throw new EditorialError(
+        "El evento sigue publicado. Retíralo de la web antes de eliminarlo.",
+        409,
+      );
+    const ids = imageIds(current.draft);
+    const assets = ids.length
+      ? await transaction.getAll(...ids.map((id) => mediaCollection().doc(id)))
+      : [];
+    for (const asset of assets) {
+      if (asset.exists)
+        transaction.update(asset.ref, {
+          references: removeEntryReferences(
+            asset.data()?.references || [],
+            "events",
+            slug,
+          ),
+        });
+    }
+    transaction.delete(ref);
   });
 }

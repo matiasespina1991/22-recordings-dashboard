@@ -15,7 +15,7 @@ const source = `release-audio/uploads/${id}/source`;
 const output = `release-audio/converted/${id}.webm`;
 const oldOutput = `release-audio/converted/${old}.webm`;
 
-function fixture(onUpload) {
+function fixture(onUpload, onWaveform) {
   const records = new Map([
     [
       `release_audio_jobs/${id}`,
@@ -88,6 +88,13 @@ function fixture(onUpload) {
         convertAudio: async (_input, outputPath) =>
           writeFile(outputPath, "converted"),
       };
+    if (request === "./waveform.cjs")
+      return {
+        generateWaveform: async () => {
+          if (onWaveform) await onWaveform();
+          return Array(600).fill(0.5);
+        },
+      };
     return original.call(this, request, ...args);
   };
   let handler;
@@ -110,6 +117,7 @@ test("publishes replacement before removing original and previous audio", async 
   const job = f.records.get(`release_audio_jobs/${id}`);
   const track = f.records.get(`release_audio_tracks/${trackId}`);
   assert.equal(job.status, "ready");
+  assert.deepEqual(job.waveform, Array(600).fill(0.5));
   assert.equal(track.publishedJobId, id);
   assert.equal(track.pendingJobId, null);
   assert.equal(f.objects.has(output), true);
@@ -168,6 +176,23 @@ test("failure after uploading output retains original and cleans the unpublished
   t.mock.method(console, "error", () => {});
   const f = fixture(() => {
     throw new Error("storage failure");
+  });
+
+  await f.run();
+  assert.equal(f.records.get(`release_audio_jobs/${id}`).status, "failed");
+  assert.equal(
+    f.records.get(`release_audio_tracks/${trackId}`).publishedJobId,
+    old,
+  );
+  assert.equal(f.objects.has(output), false);
+  assert.equal(f.objects.has(source), true);
+  assert.equal(f.objects.has(oldOutput), true);
+});
+
+test("waveform failure leaves the previously published audio available", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const f = fixture(null, () => {
+    throw new Error("waveform failure");
   });
   await f.run();
   assert.equal(f.records.get(`release_audio_jobs/${id}`).status, "failed");

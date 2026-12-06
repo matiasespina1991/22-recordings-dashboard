@@ -9,6 +9,7 @@ export function PublicationActions({
   onUndo,
   onPublish,
   onUnpublish,
+  onDelete,
   preview,
 }: {
   dirty: boolean;
@@ -17,6 +18,7 @@ export function PublicationActions({
   onUndo: () => void;
   onPublish: () => void;
   onUnpublish: () => void;
+  onDelete?: () => void;
   preview: string;
 }) {
   return (
@@ -56,6 +58,17 @@ export function PublicationActions({
             onClick={onUnpublish}
           >
             Retirar de la web
+          </Button>
+        )}
+        {onDelete && (
+          <Button
+            type="button"
+            variant="destructive"
+            className="focus-visible:border-transparent focus-visible:ring-0"
+            disabled={busy}
+            onClick={onDelete}
+          >
+            Eliminar borrador
           </Button>
         )}
         <Badge variant="secondary">

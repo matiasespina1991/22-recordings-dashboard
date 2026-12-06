@@ -111,6 +111,7 @@ export async function GET(request: Request) {
               photo: e.cover ? image(e.cover) : null,
               lineup: e.lineup,
               ticketUrl: e.ticketUrl,
+              instagramUrl: e.instagramUrl ?? "",
               published: true,
             })),
         },

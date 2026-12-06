@@ -78,6 +78,19 @@ export async function getTrackStates(release: Release, inspectUploads = false) {
         )
           throw new Error("Invalid associated audio job");
       }
+      if (
+        published?.waveform !== undefined &&
+        (!Array.isArray(published.waveform) ||
+          published.waveform.length !== 600 ||
+          published.waveform.some(
+            (value) =>
+              typeof value !== "number" ||
+              !Number.isFinite(value) ||
+              value < 0 ||
+              value > 1,
+          ))
+      )
+        throw new Error("Invalid published waveform");
       let uploadCompletedAt: string | null = null;
       if (inspectUploads && pending?.status === "uploading") {
         try {
@@ -104,6 +117,8 @@ export async function getTrackStates(release: Release, inspectUploads = false) {
           pending?.status === "cancelled" || published?.status === "cancelled",
         published: !stored.deleting && published?.status === "ready",
         publishedJobId: stored.publishedJobId,
+        waveform:
+          published?.status === "ready" ? (published.waveform ?? null) : null,
         pending,
         uploadCompletedAt,
       };

@@ -8,6 +8,8 @@ import {
 import {
   entryReferences,
   nextEntry,
+  assertDeletableEvent,
+  removeEntryReferences,
 } from "../lib/content/entry-publication.ts";
 const image = {
   id: "abc-12345678-1234-1234-1234-123456789abc",
@@ -80,6 +82,37 @@ test("Reject active URL schemes, invalid timezone and changed slugs", () => {
   ])
     assert.throws(() =>
       validateEntry({ ...valid(), ...patch }, "events", "night-one", true),
+    );
+});
+test("Event Instagram links are optional, preserve queries and use Instagram HTTPS URLs", () => {
+  const instagramUrl = "https://www.instagram.com/p/Dbqkx1wAqf0/?img_index=1";
+  const result = validateEntry(
+    { ...valid(), instagramUrl },
+    "events",
+    "night-one",
+    true,
+  ) as EventContent;
+  assert.equal(result.instagramUrl, instagramUrl);
+  const legacy = valid();
+  delete legacy.instagramUrl;
+  assert.equal(
+    (validateEntry(legacy, "events", "night-one", true) as EventContent)
+      .instagramUrl,
+    "",
+  );
+  for (const url of [
+    "http://instagram.com/p/1",
+    "https://instagram.com.evil.example/p/1",
+    "https://user:pass@instagram.com/p/1",
+    "javascript:alert(1)",
+  ])
+    assert.throws(() =>
+      validateEntry(
+        { ...valid(), instagramUrl: url },
+        "events",
+        "night-one",
+        true,
+      ),
     );
 });
 test("Missing image descriptions use the title without replacing custom descriptions", () => {
@@ -163,6 +196,38 @@ test("Cover/gallery refs keep other content protected while withdrawn assets los
       "events:night-one:published",
     ]),
     ["about:published", "events:night-one:draft"],
+  );
+});
+test("Only an existing, unchanged, unpublished event can be deleted", () => {
+  const draft = nextEntry(
+    emptyEntry("events", "night-one"),
+    valid(),
+    0,
+    "save",
+    "uid",
+    "now",
+  );
+  assert.doesNotThrow(() => assertDeletableEvent(draft, 1));
+  assert.throws(() => assertDeletableEvent(null, 1));
+  assert.throws(() => assertDeletableEvent(draft, 0));
+  assert.throws(() =>
+    assertDeletableEvent({ ...draft, published: draft.draft }, 1),
+  );
+  assert.throws(() => assertDeletableEvent(emptyEntry("artists", "artist"), 0));
+});
+test("Deleting an event removes only its own media references", () => {
+  assert.deepEqual(
+    removeEntryReferences(
+      [
+        "events:night-one:draft",
+        "events:night-one:published",
+        "events:night-one-more:draft",
+        "about:published",
+      ],
+      "events",
+      "night-one",
+    ),
+    ["events:night-one-more:draft", "about:published"],
   );
 });
 test("Artists require residence, biography and principal photo before publication", () => {

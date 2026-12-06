@@ -4,7 +4,11 @@ import { editorialConfigured } from "lib/content/firebase-admin";
 import { editorialResponse, limitedBody } from "lib/content/http";
 import { isContentKind, validateEntry } from "lib/content/entries";
 import { EditorialError, parseRevision } from "lib/content/validation";
-import { getPublicEntry, saveEntry } from "lib/content/entry-repository";
+import {
+  deleteEventDraft,
+  getPublicEntry,
+  saveEntry,
+} from "lib/content/entry-repository";
 import type { PublicationIntent } from "lib/content/publication";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,6 +45,7 @@ export async function PUT(request: Request, { params }: Context) {
       if (error instanceof EditorialError) throw error;
       throw new EditorialError("Solicitud inválida.");
     }
+
     if (!input || !["save", "publish", "unpublish"].includes(input.intent))
       throw new EditorialError("Acción inválida.");
     let content;
@@ -63,6 +68,30 @@ export async function PUT(request: Request, { params }: Context) {
         input.intent as PublicationIntent,
         editor.uid,
       ),
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    return editorialResponse(error);
+  }
+}
+
+export async function DELETE(request: Request, { params }: Context) {
+  try {
+    assertSameOrigin(request);
+    await requireEditor();
+    const { kind, slug } = await params;
+    if (kind !== "events")
+      throw new EditorialError("Sección no encontrada.", 404);
+    let input;
+    try {
+      input = JSON.parse((await limitedBody(request, 1000)).toString());
+    } catch (error) {
+      if (error instanceof EditorialError) throw error;
+      throw new EditorialError("Solicitud inválida.");
+    }
+    await deleteEventDraft(slug, parseRevision(input?.revision));
+    return NextResponse.json(
+      { ok: true },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

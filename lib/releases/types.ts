@@ -39,6 +39,7 @@ export type AudioJob = {
   status: AudioJobStatus;
   createdAt: string;
   error?: string;
+  waveform?: number[];
   previousJobId?: string | null;
   leaseUntil?: number | null;
 };

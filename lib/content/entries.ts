@@ -30,6 +30,7 @@ export type EventContent = CommonContent & {
   eventType: string;
   ticketStatus: "available" | "free" | "sold-out" | "cancelled";
   ticketUrl: string;
+  instagramUrl?: string;
   price: string;
   websiteUrl: string;
   facebookUrl: string;
@@ -98,6 +99,7 @@ export function emptyEntry(kind: ContentKind, slug: string): EntryDocument {
           eventType: "Club night",
           ticketStatus: "available",
           ticketUrl: "",
+          instagramUrl: "",
           price: "",
           websiteUrl: "",
           facebookUrl: "",
@@ -309,6 +311,13 @@ export function validateEntry(
     !["available", "free", "sold-out", "cancelled"].includes(status as string)
   )
     return fail("Estado de entradas inválido.");
+  const instagramUrl =
+    data.instagramUrl === undefined ? "" : url("instagramUrl");
+  if (instagramUrl) {
+    const hostname = new URL(instagramUrl).hostname;
+    if (hostname !== "instagram.com" && !hostname.endsWith(".instagram.com"))
+      return fail("El enlace de Instagram debe ser de instagram.com.");
+  }
   const entry: EventContent = {
     ...common,
     kind,
@@ -325,6 +334,7 @@ export function validateEntry(
     eventType: text("eventType", 100),
     ticketStatus: status as EventContent["ticketStatus"],
     ticketUrl: url("ticketUrl"),
+    instagramUrl,
     websiteUrl: url("websiteUrl"),
     facebookUrl: url("facebookUrl"),
     price: text("price", 100),

@@ -2,6 +2,7 @@
 import { EnglishFields } from "./english-fields";
 import PageContainer from "@/components/layout/page-container";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
@@ -32,6 +33,9 @@ import { requestJson } from "./client";
 
 const editorValues = (content: ContentEntry): ContentEntry => ({
   ...content,
+  ...(content.kind === "events"
+    ? { instagramUrl: content.instagramUrl ?? "" }
+    : {}),
   body: bodyAsHtml(content.body, content.bodyFormat),
   bodyFormat: "html",
   translations: {
@@ -56,6 +60,7 @@ export function EntryEditor({
   selected: MediaAsset[];
 }) {
   const [saved, setSaved] = useState(initial);
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
@@ -121,6 +126,38 @@ export function EntryEditor({
       setError(true);
       toast.error(message);
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteDraft() {
+    if (
+      !window.confirm(
+        "¿Eliminar este borrador definitivamente? Se perderán también los cambios sin guardar. Esta acción no se puede deshacer. Las imágenes se conservarán en la biblioteca.",
+      )
+    )
+      return;
+    setBusy(true);
+    setMessage("");
+    setError(false);
+    try {
+      await requestJson<{ ok: boolean }>(
+        `/api/content/events/${saved.draft.slug}`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ revision: saved.revision }),
+        },
+      );
+      toast.success("Borrador eliminado.");
+      router.push("/events");
+      router.refresh();
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "No se pudo eliminar.";
+      setMessage(message);
+      setError(true);
+      toast.error(message);
       setBusy(false);
     }
   }
@@ -299,6 +336,13 @@ export function EntryEditor({
                           label="Enlace a entradas"
                           type="url"
                           placeholder="https://"
+                        />
+                        <FormInput
+                          control={form.control}
+                          name="instagramUrl"
+                          label="Enlace de Instagram"
+                          type="url"
+                          placeholder="https://www.instagram.com/"
                         />
                         <FormInput
                           control={form.control}
@@ -552,6 +596,11 @@ export function EntryEditor({
               onUndo={() => form.reset(editorValues(saved.draft))}
               onPublish={() => void save("publish")}
               onUnpublish={() => void save("unpublish")}
+              onDelete={
+                isEvent && saved.revision > 0 && !saved.published
+                  ? () => void deleteDraft()
+                  : undefined
+              }
               preview={`/${content.kind}/${content.slug}/preview`}
             />
           </Form>

@@ -37,6 +37,11 @@ Every editorial content editor has separate Save draft, Preview, Publish and
 Unpublish actions.
 Stale revisions return 409. Saving a draft leaves the public snapshot unchanged.
 Only published snapshots and referenced public media are exposed without login.
+Unpublished event drafts can also be permanently deleted after confirmation.
+Their images remain in the media library; published events must first be
+withdrawn from the website.
+Events can include an optional Instagram link, shared between languages and
+shown on the public event page after publication.
 
 ## Release audio
 
@@ -66,6 +71,22 @@ conversion. If processing has not started two minutes after the file arrived,
 or a processing lease expires, it reports a delay; this does not retry the job.
 Confirm the processor is deployed and operational before uploading. Deploying
 it later does not automatically process files uploaded before deployment.
+The converter also stores a 600-point waveform from the converted audio in the
+published audio job. The public tracklist returns these points so the website can
+display the waveform before downloading the audio.
+
+After deploying the updated converter, generate waveforms for already-published
+audio from the dashboard directory (Node 24.12 or newer). First inspect the
+dry-run count, then apply:
+
+```sh
+node --env-file=.env.local scripts/backfill-release-waveforms.cjs
+node --env-file=.env.local scripts/backfill-release-waveforms.cjs --apply
+```
+
+The backfill only adds missing waveforms to still-published audio jobs; it does
+not replace audio or change track publication. It can be rerun safely. It reads
+the configured Firebase project and bucket, so verify the environment first.
 
 Set `NEXT_PUBLIC_SITE_URL=http://localhost:3000` in the dashboard's local
 environment and the production website origin in App Hosting. The website

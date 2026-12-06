@@ -7,6 +7,7 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { createHash } = require("node:crypto");
 const { convertAudio } = require("./convert.cjs");
+const { generateWaveform } = require("./waveform.cjs");
 
 initializeApp();
 const db = getFirestore();
@@ -106,6 +107,7 @@ exports.convertReleaseAudio = onObjectFinalized(
       const output = join(directory, "audio.webm");
       await source.download({ destination: input });
       await convertAudio(input, output, job.filename);
+      const waveform = await generateWaveform(output);
       await bucket.upload(output, {
         destination: destination.name,
         metadata: {
@@ -136,6 +138,7 @@ exports.convertReleaseAudio = onObjectFinalized(
         });
         tx.update(jobRef, {
           status: "ready",
+          waveform,
           previousJobId: track.publishedJobId || null,
           leaseUntil: null,
         });
