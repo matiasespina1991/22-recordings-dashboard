@@ -48,7 +48,7 @@ env:
       - BUILD
       - RUNTIME
   - variable: DASHBOARD_ORIGIN
-    value: "https://dashboard--recordings-9108f.europe-west4.hosted.app"
+    value: "https://panel.veintidosrecordings.com"
     availability:
       - BUILD
       - RUNTIME
