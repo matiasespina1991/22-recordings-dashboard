@@ -353,7 +353,7 @@ export function Shell({
               path,
             ) || /^\/(events|artists)\/[^/]+$/.test(path)
               ? "flex min-h-0 flex-1 flex-col"
-              : "flex flex-1 flex-col p-4 pt-0 md:p-6 md:pt-0"
+              : "mx-auto flex w-full max-w-[1280px] min-w-0 flex-1 flex-col p-4 pt-0 md:p-6 md:pt-0"
           }
         >
           {children}

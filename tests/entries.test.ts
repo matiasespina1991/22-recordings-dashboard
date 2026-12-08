@@ -289,3 +289,71 @@ test("Artist links validate platforms, HTTPS and duplicate URLs", () => {
     ),
   );
 });
+
+test("Artist accent color is optional, validated and retained through publication", () => {
+  const draft = emptyEntry("artists", "accent-artist").draft;
+  const parse = (color?: unknown) =>
+    validateEntry(
+      { ...draft, ...(color === undefined ? {} : { accentColor: color }) },
+      "artists",
+      "accent-artist",
+      false,
+    );
+  assert.equal(
+    (parse() as import("../lib/content/entries.ts").ArtistContent).accentColor,
+    "",
+  );
+  assert.equal(
+    (parse("#Aa22FF") as import("../lib/content/entries.ts").ArtistContent)
+      .accentColor,
+    "#aa22ff",
+  );
+  assert.equal(
+    (parse("") as import("../lib/content/entries.ts").ArtistContent)
+      .accentColor,
+    "",
+  );
+  const current = emptyEntry("artists", "accent-artist");
+  const colored = parse("#Aa22FF");
+  const published = nextEntry(
+    current,
+    colored,
+    0,
+    "publish",
+    "editor",
+    "2026-12-08T10:00:00Z",
+  );
+  assert.equal(
+    (published.published as import("../lib/content/entries.ts").ArtistContent)
+      .accentColor,
+    "#aa22ff",
+  );
+  const saved = nextEntry(
+    published,
+    parse(""),
+    1,
+    "save",
+    "editor",
+    "2026-12-08T11:00:00Z",
+  );
+  assert.equal(
+    (saved.published as import("../lib/content/entries.ts").ArtistContent)
+      .accentColor,
+    "#aa22ff",
+  );
+  const cleared = nextEntry(
+    saved,
+    parse(""),
+    2,
+    "publish",
+    "editor",
+    "2026-12-08T12:00:00Z",
+  );
+  assert.equal(
+    (cleared.published as import("../lib/content/entries.ts").ArtistContent)
+      .accentColor,
+    "",
+  );
+  for (const invalid of ["red", "#fff", "#123456; color:red", 123])
+    assert.throws(() => parse(invalid));
+});

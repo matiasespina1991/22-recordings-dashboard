@@ -38,6 +38,7 @@ export type EventContent = CommonContent & {
 };
 export type ArtistContent = CommonContent & {
   kind: "artists";
+  accentColor?: string;
   residence: string;
   live: boolean;
   rosterOrder: number;
@@ -224,6 +225,12 @@ export function validateEntry(
     return result ? new Date(result).toISOString() : "";
   };
   if (kind === "artists") {
+    const accentColor = data.accentColor ?? "";
+    if (
+      typeof accentColor !== "string" ||
+      (accentColor !== "" && !/^#[0-9a-fA-F]{6}$/.test(accentColor))
+    )
+      return fail("El color debe usar el formato #RRGGBB o quedar vacío.");
     if (
       typeof data.live !== "boolean" ||
       !Number.isSafeInteger(data.rosterOrder) ||
@@ -281,6 +288,7 @@ export function validateEntry(
     const entry: ArtistContent = {
       ...common,
       kind,
+      accentColor: accentColor.toLowerCase(),
       residence: text("residence", 300),
       live: data.live,
       rosterOrder: data.rosterOrder as number,

@@ -81,6 +81,7 @@ export async function GET(request: Request) {
               slug: a.slug,
               name: a.title,
               live: a.live,
+              accentColor: a.accentColor || "",
               bio: a.body,
               bioFormat: a.bodyFormat,
               residence: a.residence,

@@ -35,7 +35,7 @@ const editorValues = (content: ContentEntry): ContentEntry => ({
   ...content,
   ...(content.kind === "events"
     ? { instagramUrl: content.instagramUrl ?? "" }
-    : {}),
+    : { accentColor: content.accentColor ?? "" }),
   body: bodyAsHtml(content.body, content.bodyFormat),
   bodyFormat: "html",
   translations: {
@@ -196,6 +196,63 @@ export function EntryEditor({
                     }
                     required
                   />
+                  {!isEvent && (
+                    <FormField
+                      control={form.control}
+                      name="accentColor"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Color de la página del artista</FormLabel>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={!!field.value}
+                              onChange={(event) =>
+                                field.onChange(
+                                  event.target.checked ? "#ffffff" : "",
+                                )
+                              }
+                            />
+                            Usar color personalizado
+                          </label>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <FormControl>
+                              <input
+                                type="color"
+                                disabled={!field.value}
+                                aria-label="Elegir color del artista"
+                                className="h-10 w-14 cursor-pointer rounded border p-1"
+                                ref={field.ref}
+                                name={field.name}
+                                onBlur={field.onBlur}
+                                value={field.value || "#ffffff"}
+                                onChange={(event) =>
+                                  field.onChange(event.target.value)
+                                }
+                              />
+                            </FormControl>
+                            <span className="text-muted-foreground text-sm">
+                              {field.value || "Sin color personalizado"}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={!field.value}
+                              onClick={() => field.onChange("")}
+                            >
+                              Quitar color
+                            </Button>
+                          </div>
+                          <p className="text-muted-foreground text-sm">
+                            Se aplica al logo, los enlaces del encabezado y el
+                            nombre del artista. Guardá y publicá para mostrarlo
+                            en la web.
+                          </p>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                   <FormTextarea
                     control={form.control}
                     name="summary"

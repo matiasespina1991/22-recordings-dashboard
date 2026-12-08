@@ -59,7 +59,10 @@ export default function PageContainer({
     <ScrollArea className="h-[calc(100dvh-4rem)] min-h-0 transition-[height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-[calc(100dvh-3rem)]">
       <div
         id="global-page-container"
-        className={cn("flex flex-1 flex-col p-4 md:px-6", className)}
+        className={cn(
+          "mx-auto flex w-full max-w-[1280px] min-w-0 flex-1 flex-col p-4 md:px-6",
+          className,
+        )}
         style={style}
       >
         <div className="mb-4 flex items-start justify-between">
@@ -76,7 +79,10 @@ export default function PageContainer({
     </ScrollArea>
   ) : (
     <div
-      className={cn("flex flex-1 flex-col p-4 md:px-6", className)}
+      className={cn(
+        "mx-auto flex w-full max-w-[1280px] min-w-0 flex-1 flex-col p-4 md:px-6",
+        className,
+      )}
       style={style}
     >
       <div className="mb-4 flex items-start justify-between">

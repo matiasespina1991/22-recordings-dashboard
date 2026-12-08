@@ -194,3 +194,7 @@ npm run build
 Tests cover publication, concurrent revisions, rich text sanitation, gallery
 references, artist links, event dates and table search/pagination. Browser Google
 login still requires an interactive sign-in with an allowed account.
+
+## Artist page color
+
+Artist forms include an optional `accentColor` (`#RRGGBB`). Enable the custom color, choose it with the color picker, then save and publish the artist. Clearing it restores the website defaults after publication. The color is shared across languages, follows the existing draft/publication lifecycle, and is exposed by `/api/content/site` only for published artists. The website uses it for the artist heading and header branding/navigation. Panel content is capped at 1280px to keep forms usable on wide screens.
